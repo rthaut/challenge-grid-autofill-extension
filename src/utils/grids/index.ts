@@ -85,35 +85,6 @@ export interface CustomGrid extends BaseGrid {
 
 export type Grid = BuiltInGrid | CustomGrid;
 
-export const GRIDS_STORAGE_KEY = "grids";
-
-/**
- * Returns all grids from browser sync storage
- * @returns {Promise<Grid[]>} the grids in storage
- */
-export const GetGridsFromStorage = async (): Promise<Grid[]> => {
-  const { [GRIDS_STORAGE_KEY]: grids } = await browser.storage.sync.get({
-    [GRIDS_STORAGE_KEY]: [],
-  });
-
-  return grids as Grid[]; // TODO: remove this cast
-};
-
-/**
- * Returns the specified grid (by `id`) from browser sync storage
- * @param {string} id the ID of an existing grid
- * @returns {Promise<object|undefined>} the grid from storage
- */
-export const GetGridFromStorageByID = async (
-  id: Grid["id"],
-): Promise<Grid | undefined> => {
-  const grids = await GetGridsFromStorage();
-
-  const grid = grids.find((grid) => grid.id === id);
-
-  return grid;
-};
-
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
