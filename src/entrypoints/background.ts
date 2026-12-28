@@ -1,11 +1,14 @@
 import type { Browser } from "wxt/browser";
 
 import { FillGridInTab, FillGridWithShortcut } from "@/utils/fill";
+import { IsGridValid } from "@/utils/grids";
 import {
-  GRIDS_STORAGE_KEY,
   GetGridFromStorageByID,
   GetGridsFromStorage,
-} from "@/utils/grids";
+  IsGridStorageChange,
+  LEGACY_GRIDS_STORAGE_KEY,
+  MigrateLegacyGrids,
+} from "@/utils/grids/storage";
 import { ShowBasicNotification } from "@/utils/notifications";
 import { AUTOFILL_COMMAND } from "@/utils/shortcut";
 
@@ -19,7 +22,7 @@ const OnMenuClicked = async (
 
   const gridId = info.menuItemId.toString();
   const grid = await GetGridFromStorageByID(gridId);
-  if (!grid) {
+  if (!grid || !IsGridValid(grid)) {
     return ShowBasicNotification(
       browser.i18n.getMessage("Notifications_Title_InvalidGrid"),
       browser.i18n.getMessage("Notifications_Message_InvalidGrid", gridId),
@@ -42,6 +45,11 @@ const CreateMenus = async () => {
   }
 
   grids.forEach((grid) => {
+    if (grid.id === undefined) {
+      // every grid is saved under a key made from its ID, so this can only be a grid saved by something else
+      return;
+    }
+
     const menu = {
       id: grid.id,
       title: browser.i18n.getMessage(
@@ -68,7 +76,14 @@ const OnAutofillCommand = async (tab: Browser.tabs.Tab | undefined) => {
 };
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => {
+  browser.runtime.onInstalled.addListener(async () => {
+    // move any grids saved in the old single key to their own keys (a no-op on a fresh install)
+    try {
+      await MigrateLegacyGrids();
+    } catch (error) {
+      console.error("Failed to migrate grids to their own keys:", error);
+    }
+
     CreateMenus();
   });
 
@@ -79,8 +94,18 @@ export default defineBackground(() => {
   });
 
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === "sync" && Object.keys(changes).includes(GRIDS_STORAGE_KEY)) {
-      CreateMenus();
+    if (area !== "sync" || !Object.keys(changes).some(IsGridStorageChange)) {
+      return;
     }
+
+    const legacyChange = changes[LEGACY_GRIDS_STORAGE_KEY];
+    if (legacyChange !== undefined && legacyChange.newValue != null) {
+      // a version that's still saving every grid in one array (on this computer or another one) just wrote it
+      MigrateLegacyGrids().catch((error) => {
+        console.error("Failed to migrate grids to their own keys:", error);
+      });
+    }
+
+    CreateMenus();
   });
 });

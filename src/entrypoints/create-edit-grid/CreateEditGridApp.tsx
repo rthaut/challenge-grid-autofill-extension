@@ -213,7 +213,7 @@ export default function CreateEditGridApp() {
   const [isNewGrid, setIsNewGrid] = React.useState(true);
   const [activeStep, setActiveStep] = React.useState(SETTINGS_STEP);
 
-  const [grids, setGrids, , storageError] = useGridStore();
+  const [grids, setGrids, storageError] = useGridStore();
 
   const [grid, { set: setGridProp, setAll: setAllGridProps }] =
     useMap<EditableGrid>(initialGrid);
@@ -260,12 +260,15 @@ export default function CreateEditGridApp() {
   React.useEffect(() => {
     if (storageError) {
       showSnackbarError(
-        /quota/i.test(storageError)
-          ? browser.i18n.getMessage("ManageGrid_Error_StorageQuota")
-          : browser.i18n.getMessage(
-              "ManageGrid_Error_GenericWithPlaceholder",
-              storageError,
-            ),
+        // each grid is saved under its own key, which the browser limits to 8 KB, so a grid can be too big on its own
+        /QUOTA_BYTES_PER_ITEM/i.test(storageError)
+          ? browser.i18n.getMessage("ManageGrid_Error_StorageQuotaGridTooLarge")
+          : /quota/i.test(storageError)
+            ? browser.i18n.getMessage("ManageGrid_Error_StorageQuota")
+            : browser.i18n.getMessage(
+                "ManageGrid_Error_GenericWithPlaceholder",
+                storageError,
+              ),
       );
     }
   }, [storageError]);

@@ -7,12 +7,8 @@ import {
   FillGridWithShortcut,
   GetTabFillResult,
 } from "@/utils/fill";
-import {
-  type Grid,
-  GRIDS_STORAGE_KEY,
-  GetGridConfig,
-  GetMatrixFromText,
-} from "@/utils/grids";
+import { type Grid, GetGridConfig, GetMatrixFromText } from "@/utils/grids";
+import { SaveGridsToStorage } from "@/utils/grids/storage";
 import { type FrameFillResult } from "@/utils/messages";
 import { SETTINGS_STORAGE_KEY } from "@/utils/settings";
 import { RememberGridForUrl } from "@/utils/shortcut";
@@ -66,8 +62,7 @@ describe("notifications", () => {
   const fillResult = (result: FrameFillResult) =>
     sendMessage.mockResolvedValue(result);
 
-  const saveGrids = (...grids: Grid[]) =>
-    fakeBrowser.storage.sync.set({ [GRIDS_STORAGE_KEY]: grids });
+  const saveGrids = (...grids: Grid[]) => SaveGridsToStorage(grids);
 
   beforeEach(() => {
     fakeBrowser.reset();

@@ -186,6 +186,9 @@
   "ManageGrid_Error_StorageQuota": {
     "message": "The grid couldn't be saved because the browser's sync storage is full. Delete another grid, or make this one smaller, and try again."
   },
+  "ManageGrid_Error_StorageQuotaGridTooLarge": {
+    "message": "This grid is too big to save on its own. A grid can take up to 8 KB of sync storage, so use fewer rows, columns, or characters per cell, and try again."
+  },
   "ManageGrid_Message_GridCreated": {
     "message": "Grid created successfully. You may now close this window or make additional changes."
   },

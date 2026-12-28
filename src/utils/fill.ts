@@ -1,4 +1,5 @@
-import { type Grid, GetGridsFromStorage } from "@/utils/grids";
+import { type Grid } from "@/utils/grids";
+import { GetGridsFromStorage } from "@/utils/grids/storage";
 import { type FrameFillResult } from "@/utils/messages";
 import { ShowBasicNotification } from "@/utils/notifications";
 import { GetSetting } from "@/utils/settings";
